@@ -1,10 +1,10 @@
 # Write Python bytecode caches outside the working tree so the checkout stays
-# clean. The entry point does the same on its own; this covers test runs.
+# clean. The entry point does the same on its own. This covers test runs.
 export PYTHONPYCACHEPREFIX := $(HOME)/.cache/session-manager/pycache
 
 # Pulls in ruff and mypy on demand so no project virtualenv is needed. The
 # versions are pinned so the gate does not change under the tree.
-CHECK_PY := uv run --with ruff==0.17.3 --with mypy==2.4.1 python3
+CHECK_PY := uv run --with ruff==0.17.7 --with mypy==2.4.1 python3
 
 PY_FILES := $(shell find src/session_manager tests -name '*.py') bin/session-manager
 
