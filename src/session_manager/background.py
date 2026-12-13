@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import subprocess
+from contextlib import suppress
 from typing import Any
 
 from .config import Settings
@@ -133,20 +134,18 @@ def _ensure_background_daemons(notify_user: bool = True, *, backend: str) -> Non
                     notify(msg, urgency="normal", timeout_ms=4000)
                 if service is None:
                     continue
-                try:
+                with suppress(OSError, subprocess.SubprocessError):
                     subprocess.run(
                         ["systemctl", "--user", "start", "--no-block", service],
                         capture_output=True,
                         timeout=2.0,
                         check=False,
                     )
-                except (OSError, subprocess.SubprocessError):
-                    pass
         except (OSError, subprocess.SubprocessError):
             continue
 
     # Ensure the session target is active (covers polkit, portal, etc. via
-    # autostart). i3 sessions use i3-session.target; Sway uses
+    # autostart). i3 sessions use i3-session.target. Sway uses
     # sway-session.target.
     target = f"{backend}-session.target"
     try:

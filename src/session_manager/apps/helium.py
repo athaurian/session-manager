@@ -425,7 +425,7 @@ def restore_helium_group(ctx: RestoreContext) -> None:
                         break
                     if len(windows) > before:
                         last_new = time.monotonic()
-                    # Have some windows but not all; give a short grace
+                    # Have some windows but not all. Give a short grace
                     # for titles.
                     if deadline - time.monotonic() > HELIUM_TITLE_GRACE_PERIOD:
                         deadline = time.monotonic() + HELIUM_TITLE_GRACE_PERIOD
@@ -481,7 +481,7 @@ def restore_helium_group(ctx: RestoreContext) -> None:
                 log.info(
                     "Helium missing %d windows, launching via --new-window", missing
                 )
-                for idx in range(missing):
+                for _ in range(missing):
                     try:
                         p = subprocess.Popen(
                             ["helium-browser", "--new-window", "about:blank"],

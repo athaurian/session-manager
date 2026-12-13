@@ -90,7 +90,7 @@ def _find_live_floating_client(
 def _client_rect_problem(
     saved_frame: dict, live_frame: dict, window_rect: dict
 ) -> str | None:
-    """Return why the live client rect does not match the saved frame, if it does not."""
+    """Return why the live client rect differs from the saved frame, if it does."""
     left = window_rect.get("x")
     top = window_rect.get("y")
     width = window_rect.get("width")

@@ -13,7 +13,10 @@ def main() -> None:
     parser.add_argument(
         "action",
         choices=["save", "restore", "has-session", "diff"],
-        help="session action ('has-session' exits 0 when restorable content exists, 'diff' shows live vs saved)",
+        help=(
+            "session action ('has-session' exits 0 when restorable content "
+            "exists, 'diff' shows live vs saved)"
+        ),
     )
     parser.add_argument(
         "-q",

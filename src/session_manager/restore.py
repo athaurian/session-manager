@@ -10,6 +10,7 @@ import re
 import threading
 import time
 from collections.abc import Iterator, Mapping
+from contextlib import suppress
 from functools import partial
 from typing import Any, cast
 
@@ -760,7 +761,7 @@ def _park_in_scratchpad(win_id: int, node: WindowNode, ctx: RestoreContext) -> N
     reported rather than counted as a successful park.
     """
     overall_deadline = time.monotonic() + _SCRATCHPAD_PARK_TIMEOUT
-    for attempt in range(_SCRATCHPAD_PARK_ATTEMPTS):
+    for _attempt in range(_SCRATCHPAD_PARK_ATTEMPTS):
         cmd(f"[con_id={win_id}] move scratchpad")
         attempt_deadline = min(
             overall_deadline,
@@ -1175,7 +1176,7 @@ def _reconcile_placements(
             after = _live_window_placements(after_tree)
             for win_id, (node, name) in moved.items():
                 if win_id not in after:
-                    # The window closed after the move; whatever was lost is
+                    # The window closed after the move. Whatever was lost is
                     # already reported as missing or failed.
                     continue
                 if after[win_id] != name:
@@ -2628,8 +2629,8 @@ def _restore_floating(node: WindowNode, ctx: RestoreContext) -> None:
         return
 
     cmd(f"[con_id={win_id}] floating enable")
-    # A plain floating window keeps exactly the border it was saved with;
-    # an empty one is left to the compositor default.
+    # A plain floating window keeps exactly the border it was saved with.
+    # An empty one is left to the compositor default.
     _apply_border(win_id, node.get("border", ""))
 
     _apply_geometry(win_id, rect, ctx.current_workspace, backend=ctx.settings.backend)
@@ -2665,7 +2666,7 @@ def _last_tiled_depth(node: SnapshotNode) -> int | None:
     children = container.get("nodes", [])
     if not children:
         return None
-    depth = _last_tiled_depth(cast(SnapshotNode, children[-1]))
+    depth = _last_tiled_depth(children[-1])
     return None if depth is None else depth + 1
 
 
@@ -2740,7 +2741,8 @@ def _verify_hidden_group_parked(group: ContainerNode, ctx: RestoreContext) -> No
             ]
             if missing:
                 ctx.add_failure(
-                    f"{label}: {', '.join(missing)} vanished before the group was parked"
+                    f"{label}: {', '.join(missing)} vanished before the group "
+                    "was parked"
                 )
                 return
             if all(
@@ -3140,10 +3142,8 @@ def diff_sessions(*, settings: Settings | None = None) -> bool:
         print(f"Cannot read live tree: {exc}")
         return False
     finally:
-        try:
+        with suppress(OSError):
             close_connection()
-        except OSError:
-            pass
 
     live_ws: dict[str, int] = {}
     for ws in walk_tree(live_tree):
@@ -3309,7 +3309,7 @@ def _restore_session_locked_body(
         # Launch every visible window before placing any of them. A window
         # that maps mid-walk can steal focus and split the wrong container.
         # They map on a staging workspace so placement can move each one into
-        # its saved container; a window already on its target workspace would
+        # its saved container. A window already on its target workspace would
         # be left where it is and the nesting would not be rebuilt.
         visible_windows = [win for ws in workspaces for win in _iter_windows(ws)]
         hidden_windows = [
@@ -3324,7 +3324,7 @@ def _restore_session_locked_body(
         _materialize(visible_windows, ctx)
 
         # Every window exists by now, so the workspaces are arranged in the
-        # order they were saved; no workspace has to wait for the browser.
+        # order they were saved. No workspace has to wait for the browser.
         _arrange(workspaces)
 
         if hidden_scratchpad and settings.backend != "i3":
@@ -3345,7 +3345,7 @@ def _restore_session_locked_body(
 
         # Reconcile after every workspace is arranged. Windows can drift
         # after the walk places them, and an interrupted restore leaves some
-        # of them elsewhere; this pass moves them back by con id and verifies
+        # of them elsewhere. This pass moves them back by con id and verifies
         # the result before the session is reported as restored.
         #
         # The reconciliation runs before the recovery. A window whose

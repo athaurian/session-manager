@@ -13,7 +13,7 @@ import subprocess
 import threading
 import time
 from collections.abc import Iterator, Mapping
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass
 from queue import Empty, Queue
@@ -274,14 +274,10 @@ class IpcConnection:
         self._sock = None
         if s is None:
             return
-        try:
+        with suppress(OSError):
             s.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass
-        try:
+        with suppress(OSError):
             s.close()
-        except OSError:
-            pass
 
     # -- wire ----------------------------------------------------------
 

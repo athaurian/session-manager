@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from contextlib import suppress
 from dataclasses import dataclass, field
 
 from .config import Settings
@@ -51,11 +52,8 @@ class RestoreContext:
 
     def discard_missing(self, message: str) -> None:
         """Forget a missing window that was recovered later in the run."""
-        with self._lock:
-            try:
-                self.missing.remove(message)
-            except ValueError:
-                pass
+        with self._lock, suppress(ValueError):
+            self.missing.remove(message)
 
     # Helium group restore state
     helium_saved_nodes: list[WindowNode] = field(default_factory=list)

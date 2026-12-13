@@ -18,6 +18,7 @@ import struct
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -228,10 +229,8 @@ def stop_sway(
     """Stop Sway and the fake browser, then reap the process."""
     pidfile = workdir / "helium.pid"
     if pidfile.exists():
-        try:
+        with suppress(OSError, ValueError):
             os.kill(int(pidfile.read_text().strip()), 9)
-        except (OSError, ValueError):
-            pass
     if proc.poll() is None:
         subprocess.run(
             ["swaymsg", "--socket", str(socket_path), "exit"],
